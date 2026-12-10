@@ -1214,8 +1214,8 @@
                 profile, addiction, motivation, totalScore,
                 lifeExpectancy: lifeExpectancy - yearsLost,
                 yearsLost,
-                cigarettesPerDay: questions[1].options[answers[1] - 1]?.text || "N/A",
-                yearsSmoking: questions[0].options[answers[0] - 1]?.text || "N/A"
+                cigarettesPerDay: questions[1].options.find(o => o.value === answers[1])?.text || "N/A",
+                yearsSmoking: questions[0].options.find(o => o.value === answers[0])?.text || "N/A"
             };
 
             showResults();
