@@ -995,7 +995,7 @@
             function speakSOS(text) {
                 try {
                     if (!('speechSynthesis' in window)) return;
-                    window.speechSynthesis.cancel();
+                    if (mySession !== sosSessionId) return;
                     const utter = new SpeechSynthesisUtterance(text);
                     utter.lang = 'fr-FR';
                     utter.rate = 0.9;
@@ -1061,7 +1061,23 @@
                 }, 4000);
             }
             
-            breathingCycle();
+            // Temps de préparation : 3 secondes pour comprendre l'écran avant de respirer
+            instruction.textContent = 'Préparez-vous...';
+            cycleEl.textContent = 'La respiration commence dans...';
+            countdownEl.textContent = '3';
+            saySOS('Préparez-vous. La respiration commence dans 3 secondes.');
+            let prepLeft = 3;
+            const prepTimer = setInterval(() => {
+                if (mySession !== sosSessionId) { clearInterval(prepTimer); return; }
+                prepLeft--;
+                if (prepLeft <= 0) {
+                    clearInterval(prepTimer);
+                    cycleEl.textContent = 'Cycle 1 / ' + maxCycles;
+                    breathingCycle();
+                    return;
+                }
+                countdownEl.textContent = prepLeft;
+            }, 1000);
         }
 
         // Questions questionnaire (code existant)
