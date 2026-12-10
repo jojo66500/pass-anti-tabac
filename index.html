@@ -713,7 +713,14 @@
         function saveTrackingSetup() {
             const quitDate = document.getElementById('quit-date').value;
             const packPrice = parseFloat(document.getElementById('pack-price').value);
-            if (quitDate) trackingData.quitDate = quitDate;
+            if (quitDate) {
+                const todayStr = new Date().toISOString().split('T')[0];
+                if (quitDate > todayStr) {
+                    alert("La date d'arrêt ne peut pas être dans le futur. Choisissez aujourd'hui ou une date passée.");
+                    return;
+                }
+                trackingData.quitDate = quitDate;
+            }
             if (packPrice > 0) trackingData.cigarettePricePerPack = packPrice;
             localStorage.setItem('passAntiTabac_tracking', JSON.stringify(trackingData));
             updateStats();
@@ -741,7 +748,12 @@
 
         function updateDailyTracking() {
             const today = new Date().toISOString().split('T')[0];
-            const cigs = parseInt(document.getElementById('daily-cigs').value) || 0;
+            const rawValue = document.getElementById('daily-cigs').value;
+            if (rawValue === '' || rawValue === null) {
+                alert("Indiquez combien de cigarettes vous avez fumées aujourd'hui (0 si aucune) avant d'enregistrer.");
+                return;
+            }
+            const cigs = Math.max(0, parseInt(rawValue) || 0);
             
             trackingData.dailyData[today] = { cigarettes: cigs, confirmed: true };
             localStorage.setItem('passAntiTabac_tracking', JSON.stringify(trackingData));
@@ -792,10 +804,10 @@
             Object.values(trackingData.dailyData).forEach(day => {
                 totalSmoked += day.cigarettes;
             });
-            const totalAvoided = (daysSince * trackingData.averagePerDay) - totalSmoked;
+            const totalAvoided = Math.max(0, (daysSince * trackingData.averagePerDay) - totalSmoked);
             
-            // Argent économisé
-            const moneySaved = (totalAvoided * trackingData.cigarettePricePerPack / trackingData.cigarettesPerPack).toFixed(2);
+            // Argent économisé (jamais négatif)
+            const moneySaved = Math.max(0, totalAvoided * trackingData.cigarettePricePerPack / trackingData.cigarettesPerPack).toFixed(2);
             
             // Mise à jour affichage
             document.getElementById('days-count').textContent = streak;
@@ -918,6 +930,10 @@
             document.getElementById('sos-modal').style.display = 'none';
         }
 
+        // Session SOS : chaque respiration a un numéro ; fermer la fenêtre l'invalide,
+        // ce qui arrête les minuteurs et la voix en arrière-plan.
+        let sosSessionId = 0;
+
         function logSOSVictory() {
             try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
             const today = new Date().toISOString().split('T')[0];
@@ -968,6 +984,7 @@
             `;
             
             modal.style.display = 'block';
+            const mySession = ++sosSessionId;
             
             // Animation respiration 4-7-8 : 6 cycles x (4s + 7s + 8s) = environ 2 minutes
             let cycle = 0;
@@ -986,6 +1003,7 @@
                 } catch (e) { /* voix non disponible : le visuel suffit */ }
             }
             function saySOS(text) {
+                if (mySession !== sosSessionId) return;
                 instruction.textContent = text;
                 speakSOS(text);
             }
@@ -1005,6 +1023,7 @@
                 }, 1000);
             }
             function breathingCycle() {
+                if (mySession !== sosSessionId) return;
                 if (cycle >= maxCycles) {
                     clearInterval(countdownTimer);
                     instruction.textContent = '✅ Terminé ! Vous vous sentez mieux ?';
@@ -1020,17 +1039,20 @@
                 circle.style.transform = 'scale(1.35)';
                 startCountdown(4);
                 setTimeout(() => {
+                    if (mySession !== sosSessionId) return;
                     // Retenir 7s : le cercle reste grand, sans bouger
                     saySOS('Retenez...');
                     circle.style.transition = 'none';
                     startCountdown(7);
                     setTimeout(() => {
+                        if (mySession !== sosSessionId) return;
                         // Expirer 8s : le cercle rétrécit en 8s
                         saySOS('Expirez...');
                         circle.style.transition = 'transform 8s ease-in-out';
                         circle.style.transform = 'scale(1)';
                         startCountdown(8);
                         setTimeout(() => {
+                            if (mySession !== sosSessionId) return;
                             cycle++;
                             progressEl.style.width = Math.round((cycle / maxCycles) * 100) + '%';
                             breathingCycle();
@@ -1480,6 +1502,9 @@
         }
 
         function closeModal() {
+            // Arrêter la respiration SOS en cours : minuteurs invalidés + voix coupée
+            sosSessionId++;
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
             const modal = document.getElementById('exercise-modal');
             modal.style.display = 'none';
             releaseWakeLock();
