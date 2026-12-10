@@ -125,6 +125,22 @@
             margin-bottom: 10px;
             font-size: 1.2rem;
         }
+        .exercise-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .exercise-modal-img {
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: block;
+        }
         .exercise-duration {
             font-size: 0.9rem;
             opacity: 0.9;
@@ -524,6 +540,7 @@
                 
                 <!-- Séance guidée -->
                 <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 30px; border-radius: 15px; color: white; margin-bottom: 30px; cursor: pointer;" onclick="openGuidedSession()">
+                    <img src="images/seance-guidee.webp" alt="Séance guidée complète" style="width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; display: block;">
                     <h3>🎧 Séance Guidée Complète</h3>
                     <p class="exercise-duration">⏱️ 24 minutes 22 secondes</p>
                     <p>Consolidation, aversion gustative et renforcement quotidien</p>
@@ -536,21 +553,25 @@
                 <h3 style="margin-top: 30px;">🎯 Exercices comportementaux</h3>
                 <div class="exercise-grid">
                     <div class="exercise-card" onclick="openExercise(1)">
+                        <img src="images/exercice-1.webp" alt="Exercice 1">
                         <h3>Exercice 1</h3>
                         <p class="exercise-duration">⏱️ 2:05</p>
                         <p>Retarder de 10 minutes</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(2)">
+                        <img src="images/exercice-2.webp" alt="Exercice 2">
                         <h3>Exercice 2</h3>
                         <p class="exercise-duration">⏱️ 3:31</p>
                         <p>Fantasme de consommation</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(3)">
+                        <img src="images/exercice-3.webp" alt="Exercice 3">
                         <h3>Exercice 3</h3>
                         <p class="exercise-duration">⏱️ 3:04</p>
                         <p>Lettre de rupture</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(4)">
+                        <img src="images/exercice-4.webp" alt="Exercice 4">
                         <h3>Exercice 4</h3>
                         <p class="exercise-duration">⏱️ 1:46</p>
                         <p>Changer de main</p>
@@ -561,26 +582,31 @@
                 <h3 style="margin-top: 30px;">🧘 Exercices d'autohypnose</h3>
                 <div class="exercise-grid">
                     <div class="exercise-card" onclick="openExercise(5)">
+                        <img src="images/exercice-5.webp" alt="Exercice 5">
                         <h3>Exercice 5</h3>
                         <p class="exercise-duration">⏱️ 10:09</p>
                         <p>Votre lieu sûr</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(6)">
+                        <img src="images/exercice-6.webp" alt="Exercice 6">
                         <h3>Exercice 6</h3>
                         <p class="exercise-duration">⏱️ 16:24</p>
                         <p>Rencontre adolescent</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(7)">
+                        <img src="images/exercice-7.webp" alt="Exercice 7">
                         <h3>Exercice 7</h3>
                         <p class="exercise-duration">⏱️ 13:49</p>
                         <p>Chemin des ressources</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(8)">
+                        <img src="images/exercice-8.webp" alt="Exercice 8">
                         <h3>Exercice 8</h3>
                         <p class="exercise-duration">⏱️ 13:38</p>
                         <p>Carrefour des possibles</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(9)">
+                        <img src="images/exercice-9.webp" alt="Exercice 9">
                         <h3>Exercice 9</h3>
                         <p class="exercise-duration">⏱️ 14:32</p>
                         <p>Futurisation positive</p>
@@ -1337,6 +1363,7 @@
             const content = document.getElementById('modal-content');
             
             content.innerHTML = `
+                <img src="images/seance-guidee.webp" alt="Séance guidée complète" class="exercise-modal-img">
                 <h2>🎧 Séance Guidée Complète</h2>
                 <p style="margin: 15px 0;">Durée : 24 minutes 22 secondes</p>
                 
@@ -1410,15 +1437,15 @@
 
         function openExercise(id) {
             const exercises = {
-                1: { title: "Retarder de 10 minutes", desc: "Technique comportementale simple" },
-                2: { title: "Fantasme de consommation", desc: "Visualisation mentale" },
-                3: { title: "Lettre de rupture", desc: "Écrire à la cigarette" },
-                4: { title: "Changer de main", desc: "Rompre les automatismes" },
-                5: { title: "Votre lieu sûr", desc: "Création d'un refuge mental" },
-                6: { title: "Rencontre avec l'adolescent", desc: "Réconciliation avec soi-même" },
-                7: { title: "Le chemin des ressources", desc: "Prise de conscience de vos capacités" },
-                8: { title: "Le carrefour des possibles", desc: "Vision des deux chemins" },
-                9: { title: "Futurisation positive", desc: "Voyage dans votre vie de non-fumeur" }
+                1: { title: "Retarder de 10 minutes", desc: "Technique comportementale simple" , img: "images/exercice-1.webp" },
+                2: { title: "Fantasme de consommation", desc: "Visualisation mentale" , img: "images/exercice-2.webp" },
+                3: { title: "Lettre de rupture", desc: "Écrire à la cigarette" , img: "images/exercice-3.webp" },
+                4: { title: "Changer de main", desc: "Rompre les automatismes" , img: "images/exercice-4.webp" },
+                5: { title: "Votre lieu sûr", desc: "Création d'un refuge mental" , img: "images/exercice-5.webp" },
+                6: { title: "Rencontre avec l'adolescent", desc: "Réconciliation avec soi-même" , img: "images/exercice-6.webp" },
+                7: { title: "Le chemin des ressources", desc: "Prise de conscience de vos capacités" , img: "images/exercice-7.webp" },
+                8: { title: "Le carrefour des possibles", desc: "Vision des deux chemins" , img: "images/exercice-8.webp" },
+                9: { title: "Futurisation positive", desc: "Voyage dans votre vie de non-fumeur" , img: "images/exercice-9.webp" }
             };
 
             const ex = exercises[id];
@@ -1429,6 +1456,7 @@
             closeSOS();
             
             content.innerHTML = `
+                <img src="${ex.img}" alt="${ex.title}" class="exercise-modal-img">
                 <h2>Exercice ${id} : ${ex.title}</h2>
                 <p style="margin: 15px 0;">${ex.desc}</p>
                 <p style="color: #666;">Durée : ${audioDurations[id]}</p>
