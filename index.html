@@ -469,11 +469,23 @@
                     </div>
                 </div>
 
+                <!-- Réglages du suivi : date d'arrêt et prix du paquet -->
+                <div class="tracking-input" style="background:#f0f4ff; border-radius:15px; padding:20px; margin-bottom:20px;">
+                    <h3 style="margin-bottom: 10px;">⚙️ Mon suivi commence ici</h3>
+                    <p style="color:#666; font-size:0.9rem; margin-bottom:15px;">Indiquez votre vraie date d'arrêt et le prix de votre paquet, pour des chiffres justes.</p>
+                    <label style="display:block; margin-bottom:5px;">Date d'arrêt</label>
+                    <input type="date" id="quit-date" style="width:100%; padding:12px; border:2px solid #e0e0e0; border-radius:10px; margin-bottom:10px;">
+                    <label style="display:block; margin-bottom:5px;">Prix d'un paquet (€)</label>
+                    <input type="number" id="pack-price" min="0" step="0.5" placeholder="Ex : 12" style="width:100%; padding:12px; border:2px solid #e0e0e0; border-radius:10px; margin-bottom:10px;">
+                    <button class="btn btn-primary" onclick="saveTrackingSetup()">Enregistrer mes réglages</button>
+                </div>
+
                 <!-- Input tracking quotidien -->
                 <div class="tracking-input">
                     <h3 style="margin-bottom: 15px;">Aujourd'hui, combien avez-vous fumé ?</h3>
-                    <input type="number" id="daily-cigs" min="0" placeholder="Nombre de cigarettes" 
-                           onchange="updateDailyTracking()">
+                    <input type="number" id="daily-cigs" min="0" placeholder="Nombre de cigarettes">
+                    <button class="btn btn-success" onclick="updateDailyTracking()" style="margin-top:10px;">Enregistrer ma journée</button>
+                    <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">Un jour sans tabac n'est compté que quand vous confirmez vous-même « 0 cigarette ».</p>
                     <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">
                         💡 Soyez honnête avec vous-même, c'est pour votre bien !
                     </p>
@@ -665,16 +677,31 @@
         // NOUVEAU : Système de tracking
         let trackingData = JSON.parse(localStorage.getItem('passAntiTabac_tracking')) || {
             startDate: new Date().toISOString(),
+            quitDate: null,
             dailyData: {},
             cigarettePricePerPack: 10,
             cigarettesPerPack: 20,
             averagePerDay: 20
         };
 
+        function saveTrackingSetup() {
+            const quitDate = document.getElementById('quit-date').value;
+            const packPrice = parseFloat(document.getElementById('pack-price').value);
+            if (quitDate) trackingData.quitDate = quitDate;
+            if (packPrice > 0) trackingData.cigarettePricePerPack = packPrice;
+            localStorage.setItem('passAntiTabac_tracking', JSON.stringify(trackingData));
+            updateStats();
+            showNotification('✅ Réglages enregistrés', 'Votre suivi partira de votre vraie date d\'arrêt.', 'success');
+        }
+
         function initTracking() {
-            const today = new Date().toISOString().split('T')[0];
-            if (!trackingData.dailyData[today]) {
-                trackingData.dailyData[today] = { cigarettes: 0 };
+            // Ne jamais créer la journée d'aujourd'hui à 0 cigarette par défaut :
+            // un jour sans tabac ne compte que quand la personne confirme elle-même 0.
+            if (trackingData.quitDate) {
+                document.getElementById('quit-date').value = trackingData.quitDate;
+            }
+            if (trackingData.cigarettePricePerPack) {
+                document.getElementById('pack-price').value = trackingData.cigarettePricePerPack;
             }
             updateStats();
             updateChart();
@@ -690,7 +717,7 @@
             const today = new Date().toISOString().split('T')[0];
             const cigs = parseInt(document.getElementById('daily-cigs').value) || 0;
             
-            trackingData.dailyData[today] = { cigarettes: cigs };
+            trackingData.dailyData[today] = { cigarettes: cigs, confirmed: true };
             localStorage.setItem('passAntiTabac_tracking', JSON.stringify(trackingData));
             
             updateStats();
@@ -707,15 +734,28 @@
 
         function updateStats() {
             const today = new Date().toISOString().split('T')[0];
-            const startDate = new Date(trackingData.startDate);
+            // Référence = date d'arrêt renseignée, sinon date de première ouverture (approximatif)
+            const startDate = new Date(trackingData.quitDate || trackingData.startDate);
             const currentDate = new Date();
-            const daysSince = Math.floor((currentDate - startDate) / (1000 * 60 * 60 * 24));
+            const daysSince = Math.max(0, Math.floor((currentDate - startDate) / (1000 * 60 * 60 * 24)));
             
-            // Jours sans tabac (jours à 0 cigarettes)
+            // Jours sans tabac : uniquement les jours confirmés à 0 cigarette par la personne
             let daysClean = 0;
             Object.values(trackingData.dailyData).forEach(day => {
-                if (day.cigarettes === 0) daysClean++;
+                if (day.confirmed && day.cigarettes === 0) daysClean++;
             });
+            // Série consécutive de jours sans tabac (en partant d'aujourd'hui ou d'hier)
+            let streak = 0;
+            for (let i = 0; i < 365; i++) {
+                const d = new Date(currentDate);
+                d.setDate(d.getDate() - i);
+                const key = d.toISOString().split('T')[0];
+                const day = trackingData.dailyData[key];
+                if (day && day.confirmed && day.cigarettes === 0) { streak++; }
+                else if (i === 0 && !day) { continue; }
+                else { break; }
+            }
+            trackingData.currentStreak = streak;
             
             // Cigarettes aujourd'hui
             const todayCigs = trackingData.dailyData[today]?.cigarettes || 0;
@@ -732,7 +772,7 @@
             const moneySaved = (totalAvoided * trackingData.cigarettePricePerPack / trackingData.cigarettesPerPack).toFixed(2);
             
             // Mise à jour affichage
-            document.getElementById('days-count').textContent = daysClean;
+            document.getElementById('days-count').textContent = streak;
             document.getElementById('today-cigs').textContent = todayCigs;
             document.getElementById('money-saved').textContent = moneySaved + '€';
             document.getElementById('total-avoided').textContent = totalAvoided > 0 ? totalAvoided : 0;
@@ -754,7 +794,8 @@
                 const dateLabel = date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
                 
                 dates.push(dateLabel);
-                cigarettes.push(trackingData.dailyData[dateStr]?.cigarettes || 0);
+                const dayEntry = trackingData.dailyData[dateStr];
+                cigarettes.push(dayEntry && dayEntry.confirmed ? dayEntry.cigarettes : null);
             }
             
             // Détruire ancien graphique si existe
@@ -802,11 +843,8 @@
             const currentDate = new Date();
             const daysSince = Math.floor((currentDate - startDate) / (1000 * 60 * 60 * 24));
             
-            // Compter jours sans cigarettes
-            let daysClean = 0;
-            Object.values(trackingData.dailyData).forEach(day => {
-                if (day.cigarettes === 0) daysClean++;
-            });
+            // Compter les jours consécutifs sans tabac (série en cours)
+            let daysClean = trackingData.currentStreak || 0;
             
             // Débloquer badges
             const milestones = [
