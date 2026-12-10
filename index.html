@@ -285,7 +285,7 @@
             box-shadow: 0 10px 30px rgba(239, 68, 68, 0.5);
             z-index: 999;
             animation: pulse 2s infinite;
-            display: none;
+            display: block;
         }
         .sos-button:hover {
             transform: scale(1.1);
@@ -605,7 +605,7 @@
                 <p style="text-align: center; margin: 20px 0;">Choisissez une technique rapide :</p>
                 
                 <button class="btn btn-danger" onclick="playSOSBreathing()">
-                    🫁 Respiration d'urgence (2 min)
+                    🫁 Respiration d'urgence 4-7-8 (2 min)
                 </button>
                 
                 <button class="btn btn-primary" onclick="openExercise(1)">
@@ -892,6 +892,16 @@
             document.getElementById('sos-modal').style.display = 'none';
         }
 
+        function logSOSVictory() {
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+            const today = new Date().toISOString().split('T')[0];
+            trackingData.sosVictories = trackingData.sosVictories || {};
+            trackingData.sosVictories[today] = (trackingData.sosVictories[today] || 0) + 1;
+            localStorage.setItem('passAntiTabac_tracking', JSON.stringify(trackingData));
+            closeModal();
+            showNotification('🎉 Bravo !', 'Vous avez résisté à cette envie ! Une victoire de plus, elle est enregistrée.', 'success');
+        }
+
         function playSOSBreathing() {
             closeSOS();
             const modal = document.getElementById('exercise-modal');
@@ -910,47 +920,69 @@
 
                 <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; margin-top: 30px;">
                     <p style="text-align: center;">
-                        <strong>Répétez 5 fois :</strong><br>
+                        <strong>Respiration 4-7-8, répétez 6 fois (environ 2 minutes) :</strong><br>
                         Inspirez pendant 4 secondes<br>
-                        Retenez 4 secondes<br>
-                        Expirez pendant 4 secondes
+                        Retenez 7 secondes<br>
+                        Expirez pendant 8 secondes
                     </p>
+                    <p style="text-align: center; margin-top: 10px; color: #666; font-size: 0.9rem;">
+                        🔊 Une voix vous guide à chaque phase, si votre téléphone le permet. Vous pouvez aussi fermer les yeux et suivre la voix.
+                    </p>
+                </div>
+                <div id="sos-end" style="display: none; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="logSOSVictory()">✅ J'ai résisté à cette envie</button>
+                    <button class="btn btn-secondary" onclick="closeModal()" style="margin-top: 10px;">Fermer</button>
                 </div>
             `;
             
             modal.style.display = 'block';
             
-            // Animation respiration
+            // Animation respiration 4-7-8 : 6 cycles x (4s + 7s + 8s) = environ 2 minutes
             let cycle = 0;
-            const maxCycles = 5;
+            const maxCycles = 6;
             const circle = document.getElementById('breathing-circle');
             const instruction = document.getElementById('breathing-instruction');
+
+            function speakSOS(text) {
+                try {
+                    if (!('speechSynthesis' in window)) return;
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'fr-FR';
+                    utter.rate = 0.9;
+                    window.speechSynthesis.speak(utter);
+                } catch (e) { /* voix non disponible : le visuel suffit */ }
+            }
+            function saySOS(text) {
+                instruction.textContent = text;
+                speakSOS(text);
+            }
             
             function breathingCycle() {
                 if (cycle >= maxCycles) {
                     instruction.textContent = '✅ Terminé ! Vous vous sentez mieux ?';
-                    showNotification('🎉 Bravo !', 'Vous avez résisté à l\'envie ! Vous êtes plus fort !', 'success');
+                    document.getElementById('sos-end').style.display = 'block';
                     return;
                 }
                 
                 // Inspirer (4s)
-                instruction.textContent = 'Inspirez...';
+                saySOS('Inspirez...');
                 circle.style.transform = 'scale(1.5)';
                 
                 setTimeout(() => {
-                    // Retenir (4s)
-                    instruction.textContent = 'Retenez...';
+                    // Retenir (7s)
+                    saySOS('Retenez...');
                     
                     setTimeout(() => {
-                        // Expirer (4s)
-                        instruction.textContent = 'Expirez...';
+                        // Expirer (8s)
+                        saySOS('Expirez...');
                         circle.style.transform = 'scale(1)';
                         
                         setTimeout(() => {
                             cycle++;
                             breathingCycle();
-                        }, 4000);
-                    }, 4000);
+                        }, 8000);
+                    }, 7000);
                 }, 4000);
             }
             
