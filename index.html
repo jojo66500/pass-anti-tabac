@@ -1110,7 +1110,7 @@
             saySOS('Préparez-vous...', 'prep');
             let prepTimer = null;
             let countdownStarted = false;
-            function startCountdown() {
+            function startPrepCountdown() {
                 if (countdownStarted || mySession !== sosSessionId) return;
                 countdownStarted = true;
                 cycleEl.textContent = 'La respiration commence dans...';
@@ -1129,10 +1129,10 @@
                 }, 1000);
             }
             if (sosSoundEnabled) {
-                sosVoices.prep.onended = startCountdown;
-                setTimeout(startCountdown, 7000); // sécurité si l'audio ne se termine pas
+                sosVoices.prep.onended = startPrepCountdown;
+                setTimeout(startPrepCountdown, 7000); // sécurité si l'audio ne se termine pas
             } else {
-                startCountdown();
+                startPrepCountdown();
             }
         }
 
