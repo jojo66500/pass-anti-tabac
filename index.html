@@ -427,14 +427,14 @@
                 <div id="results-content"></div>
                 
                 <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 15px;">
-                    <h3>📧 Recevoir un suivi thérapeutique personnalisé</h3>
+                    <h3>📧 Recevoir vos conseils personnalisés</h3>
                     <p style="margin: 15px 0; color: #666;">
-                        Envoyez-moi vos résultats pour bénéficier d'un accompagnement adapté à votre profil
+                        Recevez vos résultats et vos conseils personnalisés, adaptés à votre profil, directement par e-mail
                     </p>
                     <input type="email" id="email-input" placeholder="Votre email" 
                            style="width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px; margin: 10px 0;">
                     <button class="btn btn-success" onclick="sendResults()">
-                        Envoyer mes résultats
+                        Recevoir mes résultats et mes conseils
                     </button>
                 </div>
 
@@ -1168,6 +1168,16 @@
             `;
         }
 
+        // PDF de conseils selon le profil (hébergés dans le dépôt, dossier conseils/)
+        const PROFILE_PDFS = {
+            "Fumeur occasionnel": "conseils-fumeur-occasionnel.pdf",
+            "Fumeur du matin": "conseils-fumeur-du-matin.pdf",
+            "Fumeur régulier": "conseils-fumeur-regulier.pdf",
+            "Fumeur très dépendant": "conseils-fumeur-tres-dependant.pdf"
+        };
+        const GUIDE_PDF = "guide-7-premiers-jours-sans-tabac.pdf";
+        const PDF_BASE = "https://jojo66500.github.io/pass-anti-tabac/conseils/";
+
         function sendResults() {
             const email = document.getElementById('email-input').value;
             if (!email || !email.includes('@')) {
@@ -1175,14 +1185,43 @@
                 return;
             }
 
-            const data = {
-                email: email,
-                profile: userProfile,
-                date: new Date().toLocaleString('fr-FR')
-            };
+            const pdfFile = PROFILE_PDFS[userProfile.profile] || PROFILE_PDFS["Fumeur régulier"];
+            const pdfUrl = PDF_BASE + pdfFile;
+            const guideUrl = PDF_BASE + GUIDE_PDF;
 
-            console.log('Données à envoyer:', data);
-            alert('✅ Vos résultats ont été envoyés ! Vous recevrez un suivi personnalisé par email.');
+            const bodyLines = [
+                "Bonjour,",
+                "",
+                "Voici vos résultats du test Pass Anti-Tabac, réalisés le " + new Date().toLocaleString('fr-FR') + " :",
+                "",
+                "Votre profil : " + userProfile.profile,
+                "Niveau de dépendance : " + userProfile.addiction,
+                "Votre motivation : " + userProfile.motivation,
+                "Consommation journalière : " + userProfile.cigarettesPerDay,
+                "Ancienneté : " + userProfile.yearsSmoking,
+                "Espérance de vie estimée si vous continuez : " + userProfile.lifeExpectancy + " ans",
+                "Années potentiellement perdues : " + userProfile.yearsLost + " ans",
+                "",
+                "En arrêtant maintenant, vous pouvez récupérer ces années et améliorer significativement votre qualité de vie !",
+                "",
+                "Vos conseils personnalisés, adaptés à votre profil :",
+                pdfUrl,
+                "",
+                "Votre guide des 7 premiers jours sans tabac :",
+                guideUrl,
+                "",
+                "Ces documents sont des conseils de bien-être, ils ne constituent pas un diagnostic et ne remplacent pas l'avis de votre médecin. En cas de problème de santé, parlez-en à votre médecin ou à un tabacologue (Tabac Info Service : 39 89).",
+                "",
+                "Bonne route vers une vie sans tabac,",
+                "Joffrey Ros — Hypnose Joffrey, Néfiach — https://www.hypnosejoffrey.fr/"
+            ];
+
+            const subject = "Mes résultats Pass Anti-Tabac — " + userProfile.profile;
+            const mailto = "mailto:" + encodeURIComponent(email)
+                + "?subject=" + encodeURIComponent(subject)
+                + "&body=" + encodeURIComponent(bodyLines.join("\n"));
+            window.location.href = mailto;
+            alert("Votre application de messagerie va s'ouvrir avec vos résultats et les liens vers vos 2 documents (vos conseils personnalisés et le guide des 7 premiers jours). Il ne vous reste plus qu'à appuyer sur Envoyer.");
         }
 
         function showDashboard() {
