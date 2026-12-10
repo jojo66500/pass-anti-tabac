@@ -974,7 +974,7 @@
                         Expirez pendant 8 secondes
                     </p>
                     <p style="text-align: center; margin-top: 10px; color: #666; font-size: 0.9rem;">
-                        🔊 Une voix vous guide à chaque phase, si votre téléphone le permet. Vous pouvez aussi fermer les yeux et suivre la voix.
+                        🔊 Une voix douce vous guide à chaque phase. Vous pouvez fermer les yeux et suivre la voix.
                     </p>
                 </div>
                 <div id="sos-end" style="display: none; margin-top: 20px;">
@@ -992,20 +992,26 @@
             const circle = document.getElementById('breathing-circle');
             const instruction = document.getElementById('breathing-instruction');
 
-            function speakSOS(text) {
-                try {
-                    if (!('speechSynthesis' in window)) return;
-                    if (mySession !== sosSessionId) return;
-                    const utter = new SpeechSynthesisUtterance(text);
-                    utter.lang = 'fr-FR';
-                    utter.rate = 0.9;
-                    window.speechSynthesis.speak(utter);
-                } catch (e) { /* voix non disponible : le visuel suffit */ }
-            }
-            function saySOS(text) {
+            // Voix enregistrée (fichiers audio) : fiable sur tous les téléphones,
+            // contrairement à la synthèse vocale du navigateur qui peut être absente.
+            const sosVoices = {
+                prep: new Audio('audios/sos-preparez-vous.mp3'),
+                inhale: new Audio('audios/sos-inspirez.mp3'),
+                hold: new Audio('audios/sos-retenez.mp3'),
+                exhale: new Audio('audios/sos-expirez.mp3')
+            };
+            function saySOS(text, cue) {
                 if (mySession !== sosSessionId) return;
                 instruction.textContent = text;
-                speakSOS(text);
+                try {
+                    if (window.sosVoiceAudio) { window.sosVoiceAudio.pause(); }
+                    const audio = sosVoices[cue];
+                    if (audio) {
+                        window.sosVoiceAudio = audio;
+                        audio.currentTime = 0;
+                        audio.play().catch(() => {});
+                    }
+                } catch (e) { /* sans son, le visuel et le compte à rebours suffisent */ }
             }
             
             const countdownEl = document.getElementById('breathing-countdown');
@@ -1034,20 +1040,20 @@
                 cycleEl.textContent = 'Cycle ' + (cycle + 1) + ' / ' + maxCycles;
                 progressEl.style.width = Math.round((cycle / maxCycles) * 100) + '%';
                 // Inspirer 4s : le cercle grandit en 4s
-                saySOS('Inspirez...');
+                saySOS('Inspirez...', 'inhale');
                 circle.style.transition = 'transform 4s ease-in-out';
                 circle.style.transform = 'scale(1.35)';
                 startCountdown(4);
                 setTimeout(() => {
                     if (mySession !== sosSessionId) return;
                     // Retenir 7s : le cercle reste grand, sans bouger
-                    saySOS('Retenez...');
+                    saySOS('Retenez...', 'hold');
                     circle.style.transition = 'none';
                     startCountdown(7);
                     setTimeout(() => {
                         if (mySession !== sosSessionId) return;
                         // Expirer 8s : le cercle rétrécit en 8s
-                        saySOS('Expirez...');
+                        saySOS('Expirez...', 'exhale');
                         circle.style.transition = 'transform 8s ease-in-out';
                         circle.style.transform = 'scale(1)';
                         startCountdown(8);
@@ -1065,7 +1071,7 @@
             instruction.textContent = 'Préparez-vous...';
             cycleEl.textContent = 'La respiration commence dans...';
             countdownEl.textContent = '3';
-            saySOS('Préparez-vous. La respiration commence dans 3 secondes.');
+            saySOS('Préparez-vous...', 'prep');
             let prepLeft = 3;
             const prepTimer = setInterval(() => {
                 if (mySession !== sosSessionId) { clearInterval(prepTimer); return; }
@@ -1521,6 +1527,7 @@
             // Arrêter la respiration SOS en cours : minuteurs invalidés + voix coupée
             sosSessionId++;
             try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+            try { if (window.sosVoiceAudio) window.sosVoiceAudio.pause(); } catch (e) {}
             const modal = document.getElementById('exercise-modal');
             modal.style.display = 'none';
             releaseWakeLock();
