@@ -913,9 +913,15 @@
                     Suivez le cercle avec votre respiration
                 </p>
                 
-                <div style="text-align: center; margin: 40px 0;">
-                    <div id="breathing-circle" style="width: 200px; height: 200px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 0 auto; transition: transform 4s;"></div>
-                    <p id="breathing-instruction" style="font-size: 1.5rem; margin-top: 30px; font-weight: 600;">Inspirez...</p>
+                <p id="breathing-instruction" style="text-align: center; font-size: 1.6rem; margin: 20px 0 10px; font-weight: 700;">Inspirez...</p>
+                <p id="breathing-cycle" style="text-align: center; color: #666; margin-bottom: 10px;">Cycle 1 / 6</p>
+                <div style="text-align: center; margin: 10px 0 20px; height: 220px; display: flex; align-items: center; justify-content: center;">
+                    <div id="breathing-circle" style="width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; transition: transform 4s ease-in-out, opacity 0.5s;">
+                        <span id="breathing-countdown" style="color: white; font-size: 3rem; font-weight: 700;">4</span>
+                    </div>
+                </div>
+                <div style="background: #e9ecef; border-radius: 10px; height: 8px; overflow: hidden; margin-bottom: 20px;">
+                    <div id="breathing-progress" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 100%; width: 0%; transition: width 1s linear;"></div>
                 </div>
 
                 <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; margin-top: 30px;">
@@ -958,28 +964,49 @@
                 speakSOS(text);
             }
             
+            const countdownEl = document.getElementById('breathing-countdown');
+            const cycleEl = document.getElementById('breathing-cycle');
+            const progressEl = document.getElementById('breathing-progress');
+            let countdownTimer = null;
+            function startCountdown(seconds) {
+                clearInterval(countdownTimer);
+                let left = seconds;
+                countdownEl.textContent = left;
+                countdownTimer = setInterval(() => {
+                    left--;
+                    if (left <= 0) { clearInterval(countdownTimer); return; }
+                    countdownEl.textContent = left;
+                }, 1000);
+            }
             function breathingCycle() {
                 if (cycle >= maxCycles) {
+                    clearInterval(countdownTimer);
                     instruction.textContent = '✅ Terminé ! Vous vous sentez mieux ?';
+                    countdownEl.textContent = '✓';
                     document.getElementById('sos-end').style.display = 'block';
                     return;
                 }
-                
-                // Inspirer (4s)
+                cycleEl.textContent = 'Cycle ' + (cycle + 1) + ' / ' + maxCycles;
+                progressEl.style.width = Math.round((cycle / maxCycles) * 100) + '%';
+                // Inspirer 4s : le cercle grandit en 4s
                 saySOS('Inspirez...');
-                circle.style.transform = 'scale(1.5)';
-                
+                circle.style.transition = 'transform 4s ease-in-out';
+                circle.style.transform = 'scale(1.35)';
+                startCountdown(4);
                 setTimeout(() => {
-                    // Retenir (7s)
+                    // Retenir 7s : le cercle reste grand, sans bouger
                     saySOS('Retenez...');
-                    
+                    circle.style.transition = 'none';
+                    startCountdown(7);
                     setTimeout(() => {
-                        // Expirer (8s)
+                        // Expirer 8s : le cercle rétrécit en 8s
                         saySOS('Expirez...');
+                        circle.style.transition = 'transform 8s ease-in-out';
                         circle.style.transform = 'scale(1)';
-                        
+                        startCountdown(8);
                         setTimeout(() => {
                             cycle++;
+                            progressEl.style.width = Math.round((cycle / maxCycles) * 100) + '%';
                             breathingCycle();
                         }, 8000);
                     }, 7000);
