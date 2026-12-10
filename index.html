@@ -543,7 +543,7 @@
                     <img src="images/seance-guidee.webp" alt="Séance guidée complète" style="width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; display: block;">
                     <h3>🎧 Séance Guidée Complète</h3>
                     <p class="exercise-duration">⏱️ 24 minutes 22 secondes</p>
-                    <p>Consolidation, aversion gustative et renforcement quotidien</p>
+                    <p>La séance complète pour consolider l'arrêt : une aversion douce envers le goût du tabac et un renforcement quotidien de votre décision, avec le son binaural pour approfondir la détente.</p>
                     <p style="font-size: 0.9rem; margin-top: 10px; opacity: 0.9;">
                         ✨ Avec son binaural intégré pour une transe profonde
                     </p>
@@ -557,24 +557,28 @@
                         <h3>Exercice 1</h3>
                         <p class="exercise-duration">⏱️ 2:05</p>
                         <p>Retarder de 10 minutes</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Quand l'envie arrive, retardez-la de 10 minutes au lieu d'y céder tout de suite : l'envie passe souvent d'elle-même, et vous prouvez à votre cerveau que vous pouvez attendre.</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(2)">
                         <img src="images/exercice-2.webp" alt="Exercice 2">
                         <h3>Exercice 2</h3>
                         <p class="exercise-duration">⏱️ 3:31</p>
                         <p>Fantasme de consommation</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Imaginez la cigarette en détail, puis laissez l'image se dissoudre : l'envie perd de sa force quand on la regarde en face au lieu de la subir.</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(3)">
                         <img src="images/exercice-3.webp" alt="Exercice 3">
                         <h3>Exercice 3</h3>
                         <p class="exercise-duration">⏱️ 3:04</p>
                         <p>Lettre de rupture</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Écrivez une lettre d'adieu à la cigarette, comme à une relation qui vous fait du mal : mettre des mots sur ce que le tabac vous a coûté aide à tourner la page.</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(4)">
                         <img src="images/exercice-4.webp" alt="Exercice 4">
                         <h3>Exercice 4</h3>
                         <p class="exercise-duration">⏱️ 1:46</p>
                         <p>Changer de main</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Fumez de l'autre main, ou changez vos gestes habituels : en cassant l'automatisme, la cigarette devient un choix conscient, pas un réflexe.</p>
                     </div>
                 </div>
 
@@ -586,30 +590,35 @@
                         <h3>Exercice 5</h3>
                         <p class="exercise-duration">⏱️ 10:09</p>
                         <p>Votre lieu sûr</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Construisez un lieu imaginaire où vous vous sentez bien et en sécurité, un refuge mental où retourner dès que l'envie ou le stress monte.</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(6)">
                         <img src="images/exercice-6.webp" alt="Exercice 6">
                         <h3>Exercice 6</h3>
                         <p class="exercise-duration">⏱️ 16:24</p>
                         <p>Rencontre adolescent</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Rencontrez la version plus jeune de vous-même, celle qui a commencé à fumer, pour comprendre ce qui s'est joué à ce moment-là et vous réconcilier avec vous.</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(7)">
                         <img src="images/exercice-7.webp" alt="Exercice 7">
                         <h3>Exercice 7</h3>
                         <p class="exercise-duration">⏱️ 13:49</p>
                         <p>Chemin des ressources</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Parcourez un chemin où vous retrouvez vos propres ressources, vos forces et vos réussites passées, pour vous appuyer dessus dans l'arrêt.</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(8)">
                         <img src="images/exercice-8.webp" alt="Exercice 8">
                         <h3>Exercice 8</h3>
                         <p class="exercise-duration">⏱️ 13:38</p>
                         <p>Carrefour des possibles</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Visualisez les deux chemins devant vous, continuer à fumer ou vivre sans tabac, et ressentez ce que chaque choix change dans votre vie.</p>
                     </div>
                     <div class="exercise-card" onclick="openExercise(9)">
                         <img src="images/exercice-9.webp" alt="Exercice 9">
                         <h3>Exercice 9</h3>
                         <p class="exercise-duration">⏱️ 14:32</p>
                         <p>Futurisation positive</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">Projetez-vous dans votre vie de non-fumeur, dans quelques mois, en respirant librement : votre cerveau commence à vivre cette vie-là dès maintenant.</p>
                     </div>
                 </div>
             </div>
@@ -1091,34 +1100,40 @@
                 }, 4000);
             }
             
-            // Temps de préparation : la phrase "Préparez-vous..." dure 5,5 s ;
-            // la respiration ne démarre qu'une fois la phrase terminée (ou après
-            // 3 secondes si le son est coupé), pour ne jamais couper la voix.
+            // Préparation en deux temps : d'abord la phrase "Préparez-vous..."
+            // (5,5 s), puis SEULEMENT quand elle est terminée, le décompte 3-2-1,
+            // et ensuite la respiration. Si le son est coupé, le décompte part
+            // directement. La voix n'est jamais coupée en plein milieu.
             instruction.textContent = 'Préparez-vous...';
-            cycleEl.textContent = 'La respiration commence dans...';
-            countdownEl.textContent = '3';
+            cycleEl.textContent = 'Écoutez bien...';
+            countdownEl.textContent = '…';
             saySOS('Préparez-vous...', 'prep');
-            let prepLeft = 3;
-            let prepStarted = false;
-            function startBreathing() {
-                if (prepStarted || mySession !== sosSessionId) return;
-                prepStarted = true;
-                clearInterval(prepTimer);
-                cycleEl.textContent = 'Cycle 1 / ' + maxCycles;
-                breathingCycle();
+            let prepTimer = null;
+            let countdownStarted = false;
+            function startCountdown() {
+                if (countdownStarted || mySession !== sosSessionId) return;
+                countdownStarted = true;
+                cycleEl.textContent = 'La respiration commence dans...';
+                let prepLeft = 3;
+                countdownEl.textContent = '3';
+                prepTimer = setInterval(() => {
+                    if (mySession !== sosSessionId) { clearInterval(prepTimer); return; }
+                    prepLeft--;
+                    if (prepLeft <= 0) {
+                        clearInterval(prepTimer);
+                        cycleEl.textContent = 'Cycle 1 / ' + maxCycles;
+                        breathingCycle();
+                        return;
+                    }
+                    countdownEl.textContent = prepLeft;
+                }, 1000);
             }
-            const prepTimer = setInterval(() => {
-                if (mySession !== sosSessionId) { clearInterval(prepTimer); return; }
-                prepLeft--;
-                if (prepLeft <= 0) {
-                    if (!sosSoundEnabled) { startBreathing(); return; }
-                    countdownEl.textContent = '…';
-                    return;
-                }
-                countdownEl.textContent = prepLeft;
-            }, 1000);
-            sosVoices.prep.onended = startBreathing;
-            setTimeout(startBreathing, sosSoundEnabled ? 7000 : 3000);
+            if (sosSoundEnabled) {
+                sosVoices.prep.onended = startCountdown;
+                setTimeout(startCountdown, 7000); // sécurité si l'audio ne se termine pas
+            } else {
+                startCountdown();
+            }
         }
 
         // Questions questionnaire (code existant)
@@ -1444,6 +1459,7 @@
             content.innerHTML = `
                 <img src="images/seance-guidee.webp" alt="Séance guidée complète" class="exercise-modal-img">
                 <h2>🎧 Séance Guidée Complète</h2>
+                <p style="margin: 15px 0;">La séance complète pour consolider l'arrêt : une aversion douce envers le goût du tabac et un renforcement quotidien de votre décision, avec le son binaural pour approfondir la détente.</p>
                 <p style="margin: 15px 0;">Durée : 24 minutes 22 secondes</p>
                 
                 <div class="audio-player">
@@ -1516,15 +1532,15 @@
 
         function openExercise(id) {
             const exercises = {
-                1: { title: "Retarder de 10 minutes", desc: "Technique comportementale simple" , img: "images/exercice-1.webp" },
-                2: { title: "Fantasme de consommation", desc: "Visualisation mentale" , img: "images/exercice-2.webp" },
-                3: { title: "Lettre de rupture", desc: "Écrire à la cigarette" , img: "images/exercice-3.webp" },
-                4: { title: "Changer de main", desc: "Rompre les automatismes" , img: "images/exercice-4.webp" },
-                5: { title: "Votre lieu sûr", desc: "Création d'un refuge mental" , img: "images/exercice-5.webp" },
-                6: { title: "Rencontre avec l'adolescent", desc: "Réconciliation avec soi-même" , img: "images/exercice-6.webp" },
-                7: { title: "Le chemin des ressources", desc: "Prise de conscience de vos capacités" , img: "images/exercice-7.webp" },
-                8: { title: "Le carrefour des possibles", desc: "Vision des deux chemins" , img: "images/exercice-8.webp" },
-                9: { title: "Futurisation positive", desc: "Voyage dans votre vie de non-fumeur" , img: "images/exercice-9.webp" }
+                1: { title: "Retarder de 10 minutes", desc: "Quand l'envie arrive, retardez-la de 10 minutes au lieu d'y céder tout de suite : l'envie passe souvent d'elle-même, et vous prouvez à votre cerveau que vous pouvez attendre." , img: "images/exercice-1.webp" },
+                2: { title: "Fantasme de consommation", desc: "Imaginez la cigarette en détail, puis laissez l'image se dissoudre : l'envie perd de sa force quand on la regarde en face au lieu de la subir." , img: "images/exercice-2.webp" },
+                3: { title: "Lettre de rupture", desc: "Écrivez une lettre d'adieu à la cigarette, comme à une relation qui vous fait du mal : mettre des mots sur ce que le tabac vous a coûté aide à tourner la page." , img: "images/exercice-3.webp" },
+                4: { title: "Changer de main", desc: "Fumez de l'autre main, ou changez vos gestes habituels : en cassant l'automatisme, la cigarette devient un choix conscient, pas un réflexe." , img: "images/exercice-4.webp" },
+                5: { title: "Votre lieu sûr", desc: "Construisez un lieu imaginaire où vous vous sentez bien et en sécurité, un refuge mental où retourner dès que l'envie ou le stress monte." , img: "images/exercice-5.webp" },
+                6: { title: "Rencontre avec l'adolescent", desc: "Rencontrez la version plus jeune de vous-même, celle qui a commencé à fumer, pour comprendre ce qui s'est joué à ce moment-là et vous réconcilier avec vous." , img: "images/exercice-6.webp" },
+                7: { title: "Le chemin des ressources", desc: "Parcourez un chemin où vous retrouvez vos propres ressources, vos forces et vos réussites passées, pour vous appuyer dessus dans l'arrêt." , img: "images/exercice-7.webp" },
+                8: { title: "Le carrefour des possibles", desc: "Visualisez les deux chemins devant vous, continuer à fumer ou vivre sans tabac, et ressentez ce que chaque choix change dans votre vie." , img: "images/exercice-8.webp" },
+                9: { title: "Futurisation positive", desc: "Projetez-vous dans votre vie de non-fumeur, dans quelques mois, en respirant librement : votre cerveau commence à vivre cette vie-là dès maintenant." , img: "images/exercice-9.webp" }
             };
 
             const ex = exercises[id];
