@@ -633,6 +633,10 @@
                 <button class="btn btn-danger" onclick="playSOSBreathing()">
                     🫁 Respiration d'urgence 4-7-8 (2 min)
                 </button>
+
+                <button class="btn btn-secondary sos-sound-toggle" onclick="toggleSOSSound()" style="margin-top: 10px;">
+                    🔊 Son : activé
+                </button>
                 
                 <button class="btn btn-primary" onclick="openExercise(1)">
                     ⏰ Retarder de 10 minutes
@@ -923,6 +927,7 @@
 
         // NOUVEAU : SOS Functions
         function openSOS() {
+            refreshSOSSoundButtons();
             document.getElementById('sos-modal').style.display = 'block';
         }
 
@@ -933,6 +938,20 @@
         // Session SOS : chaque respiration a un numéro ; fermer la fenêtre l'invalide,
         // ce qui arrête les minuteurs et la voix en arrière-plan.
         let sosSessionId = 0;
+
+        // Son SOS activé ou coupé (choix mémorisé sur le téléphone)
+        let sosSoundEnabled = localStorage.getItem('passAntiTabac_sosSound') !== 'false';
+        function refreshSOSSoundButtons() {
+            document.querySelectorAll('.sos-sound-toggle').forEach(b => {
+                b.textContent = sosSoundEnabled ? '🔊 Son : activé' : '🔇 Son : coupé';
+            });
+        }
+        function toggleSOSSound() {
+            sosSoundEnabled = !sosSoundEnabled;
+            localStorage.setItem('passAntiTabac_sosSound', sosSoundEnabled ? 'true' : 'false');
+            refreshSOSSoundButtons();
+            if (!sosSoundEnabled && window.sosVoiceAudio) window.sosVoiceAudio.pause();
+        }
 
         function logSOSVictory() {
             try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
@@ -976,6 +995,9 @@
                     <p style="text-align: center; margin-top: 10px; color: #666; font-size: 0.9rem;">
                         🔊 Une voix douce vous guide à chaque phase. Vous pouvez fermer les yeux et suivre la voix.
                     </p>
+                    <p style="text-align: center;">
+                        <button class="btn btn-secondary sos-sound-toggle" onclick="toggleSOSSound()" style="font-size: 0.9rem; padding: 8px 16px;">🔊 Son : activé</button>
+                    </p>
                 </div>
                 <div id="sos-end" style="display: none; margin-top: 20px;">
                     <button class="btn btn-success" onclick="logSOSVictory()">✅ J'ai résisté à cette envie</button>
@@ -984,6 +1006,7 @@
             `;
             
             modal.style.display = 'block';
+            refreshSOSSoundButtons();
             const mySession = ++sosSessionId;
             
             // Animation respiration 4-7-8 : 6 cycles x (4s + 7s + 8s) = environ 2 minutes
@@ -1003,6 +1026,7 @@
             function saySOS(text, cue) {
                 if (mySession !== sosSessionId) return;
                 instruction.textContent = text;
+                if (!sosSoundEnabled) return;
                 try {
                     if (window.sosVoiceAudio) { window.sosVoiceAudio.pause(); }
                     const audio = sosVoices[cue];
@@ -1067,23 +1091,34 @@
                 }, 4000);
             }
             
-            // Temps de préparation : 3 secondes pour comprendre l'écran avant de respirer
+            // Temps de préparation : la phrase "Préparez-vous..." dure 5,5 s ;
+            // la respiration ne démarre qu'une fois la phrase terminée (ou après
+            // 3 secondes si le son est coupé), pour ne jamais couper la voix.
             instruction.textContent = 'Préparez-vous...';
             cycleEl.textContent = 'La respiration commence dans...';
             countdownEl.textContent = '3';
             saySOS('Préparez-vous...', 'prep');
             let prepLeft = 3;
+            let prepStarted = false;
+            function startBreathing() {
+                if (prepStarted || mySession !== sosSessionId) return;
+                prepStarted = true;
+                clearInterval(prepTimer);
+                cycleEl.textContent = 'Cycle 1 / ' + maxCycles;
+                breathingCycle();
+            }
             const prepTimer = setInterval(() => {
                 if (mySession !== sosSessionId) { clearInterval(prepTimer); return; }
                 prepLeft--;
                 if (prepLeft <= 0) {
-                    clearInterval(prepTimer);
-                    cycleEl.textContent = 'Cycle 1 / ' + maxCycles;
-                    breathingCycle();
+                    if (!sosSoundEnabled) { startBreathing(); return; }
+                    countdownEl.textContent = '…';
                     return;
                 }
                 countdownEl.textContent = prepLeft;
             }, 1000);
+            sosVoices.prep.onended = startBreathing;
+            setTimeout(startBreathing, sosSoundEnabled ? 7000 : 3000);
         }
 
         // Questions questionnaire (code existant)
